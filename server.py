@@ -72,7 +72,7 @@ _load_local_env_file()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "")
 
-LLM_MODEL = os.getenv("LLM_MODEL", "gpt-5.1")
+LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4.1")
 LLM_MEMORY_MODEL = os.getenv("LLM_MEMORY_MODEL", LLM_MODEL)
 OCR_MODEL = os.getenv("OCR_MODEL", LLM_MODEL)
 EMBED_MODEL = os.getenv("EMBED_MODEL", "text-embedding-3-small")
