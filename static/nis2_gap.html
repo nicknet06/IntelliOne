@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIS2 Gap Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #071319;
+            --bg-soft: #0c1f28;
+            --panel: rgba(255, 255, 255, 0.04);
+            --panel-border: rgba(255, 255, 255, 0.12);
+            --text: #e8f3f8;
+            --muted: #9db2be;
+            --accent: #0fb39a;
+            --accent-dark: #0b7e6f;
+            --warn: #f59f00;
+            --danger: #ef4444;
+            --ok: #16a34a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 15% 15%, rgba(15, 179, 154, 0.20), transparent 42%),
+                radial-gradient(circle at 88% 10%, rgba(245, 159, 0, 0.15), transparent 30%),
+                linear-gradient(160deg, #041016 0%, #071319 45%, #0a1a24 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            width: min(1200px, 95vw);
+            margin: 24px auto;
+            display: grid;
+            gap: 16px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 14px 18px;
+            backdrop-filter: blur(12px);
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .link-btn {
+            color: var(--text);
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: 1fr;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 16px;
+            backdrop-filter: blur(12px);
+        }
+
+        .card h2 {
+            margin: 0 0 12px;
+            font-size: 17px;
+        }
+
+        .form-row {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(0, 0, 0, 0.22);
+            color: var(--text);
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        textarea { min-height: 64px; resize: vertical; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #032018; }
+        .secondary { background: rgba(255, 255, 255, 0.10); color: var(--text); }
+        .danger { background: rgba(239, 68, 68, 0.18); color: #fecaca; }
+
+        .stats {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            margin-top: 8px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .stat .k { font-size: 22px; font-weight: 800; }
+        .stat .t { color: var(--muted); font-size: 12px; }
+
+        .progress-wrap {
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 999px;
+            overflow: hidden;
+            height: 14px;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--warn), var(--accent));
+            transition: width 0.35s ease;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            max-height: 62vh;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 12px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 980px;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            vertical-align: top;
+            text-align: left;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background: #0d2531;
+            z-index: 1;
+        }
+
+        .chip {
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .chip.ok { background: rgba(22, 163, 74, 0.2); color: #86efac; }
+        .chip.partial { background: rgba(245, 159, 0, 0.2); color: #fcd34d; }
+        .chip.bad { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+
+        .reports-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .report-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .muted { color: var(--muted); }
+        .small { font-size: 12px; }
+        #statusText { margin-top: 8px; color: var(--muted); font-size: 13px; white-space: pre-line; }
+        .progress-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+        @media (max-width: 760px) {
+            .container { width: 96vw; }
+            .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <div>
+            <div class="title">NIS2 Gap Analysis Workspace</div>
+            <div class="subtitle">Upload policies, run AI gap analysis, and track remediation progress.</div>
+        </div>
+        <a class="link-btn" href="/">Open RAG Chat</a>
+    </div>
+
+    <div class="grid">
+        <section class="card">
+            <h2>1) Upload & Analyze</h2>
+            <div class="form-row">
+                <div>
+                    <label for="companyName">Company Name</label>
+                    <input id="companyName" placeholder="Example: Acme Telecom SA">
+                </div>
+                <div>
+                    <label for="analysisMode">Analysis Mode</label>
+                    <select id="analysisMode">
+                        <option value="quick">Quick (faster, subset of controls)</option>
+                        <option value="full">Full (all controls from xlsx)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="maxRequirements">Max Requirements (optional)</label>
+                    <input id="maxRequirements" type="number" min="1" max="220" placeholder="e.g. 80">
+                </div>
+            </div>
+            <div>
+                <label for="policyFiles">Policy Files (txt, md, pdf, docx)</label>
+                <input id="policyFiles" type="file" multiple>
+            </div>
+            <div class="actions">
+                <button class="primary" onclick="runAnalysis()">Run AI Gap Analysis</button>
+                <button class="secondary" onclick="loadReports()">Refresh Reports</button>
+                <button class="secondary" onclick="loadTemplateInfo()">Check Template</button>
+            </div>
+            <div class="progress-wrap" id="batchProgressWrap" style="margin-top:12px; display:none;">
+                <div id="batchProgress" class="progress" style="background: linear-gradient(90deg, var(--accent), var(--warn));"></div>
+            </div>
+            <div id="progressLabel" class="progress-label"></div>
+            <div id="statusText"></div>
+        </section>
+
+        <section class="card">
+            <h2>2) Compliance Snapshot</h2>
+            <div class="progress-wrap"><div id="overallProgress" class="progress"></div></div>
+            <div class="stats">
+                <div class="stat"><div id="overallPercent" class="k">0%</div><div class="t">Overall</div></div>
+                <div class="stat"><div id="totalItems" class="k">0</div><div class="t">Controls</div></div>
+                <div class="stat"><div id="highPriority" class="k">0</div><div class="t">High Priority Gaps</div></div>
+                <div class="stat"><div id="currentReport" class="k">-</div><div class="t">Active Report</div></div>
+            </div>
+            <div id="breakdown" class="small muted" style="margin-top: 10px;"></div>
+        </section>
+
+        <section class="card">
+            <h2>3) Report Items</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Measure</th>
+                        <th>AI Status</th>
+                        <th>%</th>
+                        <th>Gap</th>
+                        <th>Actions</th>
+                        <th>Workflow</th>
+                        <th>Owner / Due</th>
+                        <th>Save</th>
+                    </tr>
+                    </thead>
+                    <tbody id="itemsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>4) Saved Reports</h2>
+            <div id="reportsList" class="reports-list"></div>
+        </section>
+    </div>
+</div>
+
+<script>
+let activeReportId = null;
+let _analysisBusy = false;
+
+function setStatus(text) {
+    document.getElementById('statusText').textContent = text || '';
+}
+
+function setProgress(done, total) {
+    const wrap = document.getElementById('batchProgressWrap');
+    const bar = document.getElementById('batchProgress');
+    const label = document.getElementById('progressLabel');
+    if (total <= 0) {
+        wrap.style.display = 'none';
+        label.textContent = '';
+        return;
+    }
+    const pct = Math.round((done / total) * 100);
+    wrap.style.display = 'block';
+    bar.style.width = `${pct}%`;
+    label.textContent = `Batch ${done} / ${total} — ${pct}% processed`;
+}
+
+function statusChip(status) {
+    const s = (status || '').toLowerCase();
+    if (s.includes('compliant') && !s.includes('partially')) {
+        return '<span class="chip ok">Compliant</span>';
+    }
+    if (s.includes('partially') || s.includes('improvement')) {
+        return '<span class="chip partial">Partial</span>';
+    }
+    return '<span class="chip bad">Gap</span>';
+}
+
+function escapeHtml(v) {
+    return (v || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function updateSummary(summary, reportId) {
+    const overall = Number(summary?.overall_percent || 0);
+    document.getElementById('overallPercent').textContent = `${overall.toFixed(1)}%`;
+    document.getElementById('totalItems').textContent = String(summary?.total_items || 0);
+    document.getElementById('highPriority').textContent = String(summary?.high_priority_gaps || 0);
+    document.getElementById('currentReport').textContent = reportId || '-';
+    document.getElementById('overallProgress').style.width = `${Math.max(0, Math.min(100, overall))}%`;
+
+    const parts = [];
+    const breakdown = summary?.status_breakdown || {};
+    Object.keys(breakdown).forEach(key => parts.push(`${key}: ${breakdown[key]}`));
+    document.getElementById('breakdown').textContent = parts.length ? parts.join(' | ') : 'No status breakdown yet.';
+}
+
+function renderItems(items) {
+    const tbody = document.getElementById('itemsTableBody');
+    tbody.innerHTML = '';
+    appendItems(items);
+}
+
+function appendItems(items) {
+    const tbody = document.getElementById('itemsTableBody');
+    (items || []).forEach((item, idx) => {
+        _appendItemRow(tbody, item, idx);
+    });
+}
+
+function _appendItemRow(tbody, item, idx) {
+    const row = document.createElement('tr');
+    const reqId = String(item.requirement_id || `row-${idx}`);
+    const actions = Array.isArray(item.recommended_actions) ? item.recommended_actions.slice(0, 3).join('\n- ') : '';
+    const workflow = item.workflow_status || 'Open';
+    const owner = item.owner || '';
+    const due = item.due_date || '';
+    row.innerHTML = `
+        <td>${escapeHtml(reqId)}</td>
+        <td>${escapeHtml(item.measure || '')}</td>
+        <td>${statusChip(item.status)}</td>
+        <td>${Number(item.implementation_percent || 0).toFixed(0)}%</td>
+        <td title="${escapeHtml(item.evidence || '')}">${escapeHtml(item.gap_summary || '').slice(0, 180)}</td>
+        <td><pre style="white-space: pre-wrap; margin:0; font-family:inherit;">- ${escapeHtml(actions)}</pre></td>
+        <td>
+            <select id="wf-${reqId}">
+                <option ${workflow === 'Open' ? 'selected' : ''}>Open</option>
+                <option ${workflow === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                <option ${workflow === 'Planned' ? 'selected' : ''}>Planned</option>
+                <option ${workflow === 'Done' ? 'selected' : ''}>Done</option>
+            </select>
+        </td>
+        <td>
+            <input id="owner-${reqId}" placeholder="Owner" value="${escapeHtml(owner)}">
+            <input id="due-${reqId}" placeholder="YYYY-MM-DD" value="${escapeHtml(due)}" style="margin-top:6px;">
+        </td>
+        <td><button class="secondary" onclick="saveItem('${reqId}')">Save</button></td>
+    `;
+    tbody.appendChild(row);
+}
+
+async function loadTemplateInfo() {
+    setStatus('Loading template metadata...');
+    const res = await fetch('/nis2-gap/template');
+    if (!res.ok) {
+        setStatus('Template read failed.');
+        return;
+    }
+    const data = await res.json();
+    setStatus(`Template OK. Parsed controls: ${data.total_requirements}. Path: ${data.template_path}`);
+}
+
+async function runAnalysis() {
+    if (_analysisBusy) {
+        setStatus('Analysis already running. Please wait.');
+        return;
+    }
+    const companyName = document.getElementById('companyName').value.trim();
+    const analysisMode = document.getElementById('analysisMode').value;
+    const maxRequirements = document.getElementById('maxRequirements').value;
+    const fileInput = document.getElementById('policyFiles');
+
+    if (!companyName) { setStatus('Please provide company name.'); return; }
+    if (!fileInput.files.length) { setStatus('Please upload at least one policy file.'); return; }
+
+    const form = new FormData();
+    form.append('company_name', companyName);
+    form.append('analysis_mode', analysisMode);
+    if (maxRequirements) form.append('max_requirements', maxRequirements);
+    Array.from(fileInput.files).forEach(file => form.append('files', file));
+
+    _analysisBusy = true;
+    document.getElementById('itemsTableBody').innerHTML = '';
+    setProgress(0, 0);
+    setStatus('Uploading files and starting batch analysis...');
+
+    try {
+        const response = await fetch('/nis2-gap/analyze/stream', { method: 'POST', body: form });
+        if (!response.ok) {
+            const err = await response.text();
+            setStatus(`Analysis failed: ${err}`);
+            return;
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                const jsonStr = line.slice(6).trim();
+                if (!jsonStr) continue;
+                let event;
+                try { event = JSON.parse(jsonStr); } catch { continue; }
+
+                if (event.type === 'start') {
+                    activeReportId = event.report_id;
+                    setProgress(0, event.total_batches);
+                    setStatus(`Report ${event.report_id} — processing ${event.total_requirements} controls in ${event.total_batches} batches...`);
+                } else if (event.type === 'batch') {
+                    setProgress(event.batch_index + 1, event.total_batches);
+                    setStatus(`Batch ${event.batch_index + 1}/${event.total_batches} done (+${event.items.length} controls)...`);
+                    appendItems(event.items);
+                    updateSummary(event.summary, activeReportId);
+                } else if (event.type === 'done') {
+                    setProgress(event.summary.total_items, event.summary.total_items);
+                    updateSummary(event.summary, activeReportId);
+                    document.getElementById('progressLabel').textContent = `✓ All ${event.summary.total_items} controls analysed`;
+                    setStatus(`✓ Analysis complete! Report ${activeReportId} saved.`);
+                    await loadReports();
+                } else if (event.type === 'error') {
+                    setStatus(`⚠ Batch ${event.batch_index} error: ${event.message}`);
+                }
+            }
+        }
+    } catch (err) {
+        setStatus(`Network error: ${err.message}`);
+    } finally {
+        _analysisBusy = false;
+    }
+}
+
+async function loadReports() {
+    const res = await fetch('/nis2-gap/reports');
+    if (!res.ok) {
+        return;
+    }
+    const data = await res.json();
+    const list = document.getElementById('reportsList');
+    list.innerHTML = '';
+
+    (data.reports || []).forEach(report => {
+        const node = document.createElement('div');
+        node.className = 'report-item';
+        node.innerHTML = `
+            <div>
+                <div><strong>${report.report_id}</strong> - ${escapeHtml(report.company_name || '')}</div>
+                <div class="small muted">${escapeHtml(report.created_at || '')} | Overall: ${Number(report.overall_percent || 0).toFixed(1)}% | Controls: ${report.total_items || 0}</div>
+            </div>
+            <div class="actions" style="margin-top:0;">
+                <button class="secondary" onclick="openReport('${report.report_id}')">Open</button>
+            </div>
+        `;
+        list.appendChild(node);
+    });
+
+    if (!list.children.length) {
+        list.innerHTML = '<div class="muted">No reports yet.</div>';
+    }
+}
+
+async function openReport(reportId) {
+    const res = await fetch(`/nis2-gap/report/${reportId}`);
+    if (!res.ok) {
+        setStatus('Could not load report.');
+        return;
+    }
+    const report = await res.json();
+    activeReportId = report.report_id;
+    updateSummary(report.summary, report.report_id);
+    renderItems(report.items || []);
+    setStatus(`Loaded report ${report.report_id}.`);
+}
+
+async function saveItem(requirementId) {
+    if (!activeReportId) {
+        setStatus('Open a report first.');
+        return;
+    }
+    const body = {
+        status: document.getElementById(`wf-${requirementId}`).value,
+        owner: document.getElementById(`owner-${requirementId}`).value,
+        due_date: document.getElementById(`due-${requirementId}`).value,
+    };
+
+    const res = await fetch(`/nis2-gap/report/${activeReportId}/items/${encodeURIComponent(requirementId)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+        const err = await res.text();
+        setStatus(`Update failed: ${err}`);
+        return;
+    }
+    const data = await res.json();
+    updateSummary(data.summary, activeReportId);
+    setStatus(`Saved workflow fields for ${requirementId}.`);
+}
+
+loadTemplateInfo();
+loadReports();
+</script>
+</body>
+</html>

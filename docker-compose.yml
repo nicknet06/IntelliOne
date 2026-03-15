@@ -1,0 +1,21 @@
+services:
+  lawai2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lawai2
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./chroma_data:/app/chroma_data
+      - ./lightrag_data:/app/lightrag_data
+      - ./chunks_output:/app/chunks_output
+      - ./nis2_gap_data:/app/nis2_gap_data
+      - ./data:/app/data:ro
+      - ./static:/app/static:ro
+      - ./EAK-Gap-Analysis-Tool-FINAL (1).xlsx:/app/EAK-Gap-Analysis-Tool-FINAL (1).xlsx:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

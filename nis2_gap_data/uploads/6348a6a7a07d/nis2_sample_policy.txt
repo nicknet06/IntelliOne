@@ -1,0 +1,10 @@
+Cybersecurity Governance Policy
+
+The company board approves and reviews cybersecurity risk management every quarter.
+A designated security officer reports directly to executive leadership.
+Risk assessments are performed annually and updated after major incidents.
+Incident response procedures define detection, reporting, containment, and recovery steps.
+Access control policies enforce least privilege and MFA for critical systems.
+Business continuity and backup testing are performed and documented.
+Supplier security clauses are included in third-party contracts.
+Security awareness training is mandatory for all employees each year.

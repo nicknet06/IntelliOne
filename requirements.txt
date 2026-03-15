@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+chromadb
+openai
+neo4j
+lightrag-hku
+python-multipart
+openpyxl
+pypdf
+python-docx
+numpy
+networkx
